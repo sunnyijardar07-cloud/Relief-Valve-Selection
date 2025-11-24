@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Relief Valve Selector</title>
+  <style>
+    body {
+      font-family: 'Trebuchet MS', sans-serif;
+      margin: 40px;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4, #fad0c4, #fbc2eb);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      color: #222;
+    }
+    @keyframes gradientBG {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+    h1 {
+      text-align: center;
+      font-size: 2.2em;
+      color: #fff;
+      text-shadow: 2px 2px 5px #000;
+    }
+    h3 {
+      text-align: center;
+      font-size: 1em;
+      color: #222;
+      margin-bottom: 30px;
+    }
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input { margin-top: 5px; padding: 8px; width: 220px; border-radius: 6px; border: 1px solid #555; }
+    button {
+      margin-top: 20px; padding: 12px 20px;
+      background: #222; color: #fff; border: none;
+      border-radius: 8px; cursor: pointer;
+      font-size: 1em; transition: 0.3s;
+    }
+    button:hover { background: #444; }
+    #result {
+      margin-top: 25px; font-weight: bold;
+      font-size: 1.1em; color: #111;
+      background: rgba(255,255,255,0.7);
+      padding: 15px; border-radius: 10px;
+    }
+    .watermark {
+      position: fixed;
+      bottom: 10px; right: 10px;
+      font-size: 0.9em; color: rgba(0,0,0,0.3);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <h1>Selection on Types of Relief Valve</h1>
+  <h3>"Valve selection criteria are based on API RP 520 Part I & II and ASME Section VIII guidance regarding allowable back pressure for conventional, bellows, and pilot-operated relief valves"</h3>
+
+  <label>Set Pressure (Ps):</label>
+  <input type="number" id="setPressure" placeholder="Enter set pressure">
+
+  <label>Superimposed Back Pressure (Psi):</label>
+  <input type="number" id="superBack" placeholder="Enter superimposed back pressure">
+
+  <label>Built-up Back Pressure (Pbu):</label>
+  <input type="number" id="buildBack" placeholder="Enter built-up back pressure">
+
+  <button onclick="recommendValve()">Recommend Valve</button>
+
+  <div id="result"></div>
+
+  <div class="watermark">Sunny Ijardar</div>
+
+  <script>
+    function recommendValve() {
+      let Ps = parseFloat(document.getElementById("setPressure").value);
+      let Psi = parseFloat(document.getElementById("superBack").value);
+      let Pbu = parseFloat(document.getElementById("buildBack").value);
+
+      if (isNaN(Ps) || isNaN(Psi) || isNaN(Pbu) || Ps <= 0) {
+        document.getElementById("result").innerText = "⚠️ Please enter valid positive numbers.";
+        return;
+      }
+
+      let Ptotal = Psi + Pbu;
+      let ratio = (Ptotal / Ps) * 100;
+      let valveType = "";
+
+      if (ratio < 10) {
+        valveType = "Conventional Relief Valve";
+      } else if (ratio < 50) {
+        valveType = "Bellows Relief Valve";
+      } else if (ratio < 99) {
+        valveType = "Pilot Relief Valve";
+      } else {
+        valveType = "⚠️ Back pressure exceeds safe limits!";
+      }
+
+      document.getElementById("result").innerText = 
+        `Total Back Pressure = ${Ptotal} (${ratio.toFixed(2)}% of Set Pressure)\nRecommended: ${valveType}`;
+    }
+  </script>
+</body>
+</html>
